@@ -1,5 +1,28 @@
 import React from 'react'
-import { ShieldCheck, Target, Heart, Eye } from 'lucide-react'
+import { Target, Eye, Newspaper, Users, Scale, Award } from 'lucide-react'
+
+const coreValues = [
+  {
+    icon: Newspaper,
+    title: 'Independence',
+    text: 'We are an independent voice. Our reporting is guided by facts and the lived experience of persons with disabilities, not by political or commercial interests.',
+  },
+  {
+    icon: Users,
+    title: 'Disability Inclusion',
+    text: 'We promote the full participation of persons with disabilities in every part of society, and we practise it ourselves through accessible journalism and an accessible platform.',
+  },
+  {
+    icon: Scale,
+    title: 'Accountability',
+    text: 'We report on whether disability laws and policies are actually enforced, holding government, institutions and service providers to the commitments they have made.',
+  },
+  {
+    icon: Award,
+    title: 'Celebrating Rights Achievements',
+    text: 'We recognise progress and the people behind it, from new legislation to community champions, so that every human rights achievement is seen and shared.',
+  },
+]
 
 export const metadata = {
   title: 'About Us | Disability Digest',
@@ -20,6 +43,27 @@ export default function AboutPage() {
           Disability Digest is Zimbabwe's premier independent news platform dedicated to promoting disability inclusion, reporting on policy enforcement, and celebrating human rights achievements.
         </p>
       </header>
+
+      <section aria-labelledby="core-values-heading" className="bg-white p-8 rounded-2xl shadow border border-slate-200 space-y-6">
+        <div className="border-b pb-3 space-y-1">
+          <h2 id="core-values-heading" className="text-2xl font-bold text-slate-900">
+            Our Core Values
+          </h2>
+          <p className="text-sm text-slate-600">The principles behind every story we publish.</p>
+        </div>
+
+        <ul className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {coreValues.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="p-5 bg-brand-50 rounded-xl border border-brand-100 space-y-2">
+              <span className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-brand-700 text-white" aria-hidden="true">
+                <Icon className="w-5 h-5" />
+              </span>
+              <h3 className="font-bold text-slate-900 text-lg">{title}</h3>
+              <p className="text-sm text-slate-700 leading-relaxed">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section className="bg-white p-8 rounded-2xl shadow border border-slate-200 space-y-6">
         <h2 className="text-2xl font-bold text-slate-900 border-b pb-3">Our Core Objectives</h2>
