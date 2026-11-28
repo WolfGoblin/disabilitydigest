@@ -86,8 +86,18 @@ export async function PUT(request: Request, { params }: { params: { id: string }
 export async function DELETE(request: Request, { params }: { params: { id: string } }) {
   try {
     const user = await getCurrentUser()
-    if (!user || user.role !== 'ADMIN') {
+    if (!user || (user.role !== 'ADMIN' && user.role !== 'EDITOR')) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
+    }
+
+    const article = await db.article.findUnique({ where: { id: params.id }, select: { authorId: true } })
+    if (!article) {
+      return NextResponse.json({ error: 'Article not found' }, { status: 404 })
+    }
+
+    // Admins can delete any article; editors only the ones they wrote
+    if (user.role !== 'ADMIN' && article.authorId !== user.id) {
+      return NextResponse.json({ error: 'Editors can only delete their own articles' }, { status: 403 })
     }
 
     await db.article.delete({ where: { id: params.id } })
