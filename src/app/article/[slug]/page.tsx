@@ -2,6 +2,7 @@ import React from 'react'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { db } from '@/lib/db'
+import { getSiteUrl, absoluteUrl } from '@/lib/siteUrl'
 import { CommentSection } from '@/components/CommentSection'
 import { Calendar, User, Tag, Share2, Facebook, Twitter, Mail, Copy } from 'lucide-react'
 
@@ -16,15 +17,34 @@ export async function generateMetadata({ params }: ArticlePageProps) {
     where: { slug: params.slug },
   })
 
-  if (!article) return { title: 'Article Not Found | Disability Digest' }
+  if (!article || article.status !== 'PUBLISHED') return { title: 'Article Not Found | Disability Digest' }
+
+  const siteUrl = getSiteUrl()
+  const pageUrl = `${siteUrl}/article/${article.slug}`
+  // Share thumbnail wins; otherwise fall back to the featured image
+  const shareImage = article.shareImageUrl || article.featuredImageUrl
+  const images = shareImage
+    ? [{ url: absoluteUrl(shareImage, siteUrl), alt: article.shareImageUrl ? article.title : article.featuredImageAlt || article.title }]
+    : []
 
   return {
     title: `${article.title} | Disability Digest`,
     description: article.excerpt,
+    alternates: { canonical: pageUrl },
     openGraph: {
+      type: 'article',
+      url: pageUrl,
+      siteName: 'Disability Digest',
       title: article.title,
       description: article.excerpt,
-      images: article.featuredImageUrl ? [article.featuredImageUrl] : [],
+      publishedTime: article.publishedAt?.toISOString(),
+      images,
+    },
+    twitter: {
+      card: images.length ? 'summary_large_image' : 'summary',
+      title: article.title,
+      description: article.excerpt,
+      images: images.map((i) => i.url),
     },
   }
 }
@@ -124,16 +144,28 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       {/* Featured Image */}
       {article.featuredImageUrl && (
         <figure className="space-y-2">
-          <div className="rounded-2xl overflow-hidden shadow-lg border border-slate-200 max-h-[450px]">
+          {/* Hover, keyboard focus or tap reveals the alt text visually; screen readers already get it from alt */}
+          <div
+            tabIndex={article.featuredImageAlt ? 0 : undefined}
+            className="group relative rounded-2xl overflow-hidden shadow-lg border border-slate-200 max-h-[450px] focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500"
+          >
             <img
               src={article.featuredImageUrl}
               alt={article.featuredImageAlt || article.title}
               className="w-full h-full object-cover"
             />
+            {article.featuredImageAlt && (
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 bg-slate-950/80 text-white text-sm leading-snug px-4 py-3 translate-y-full opacity-0 transition duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus:translate-y-0 group-focus:opacity-100 motion-reduce:transition-none"
+              >
+                {article.featuredImageAlt}
+              </div>
+            )}
           </div>
-          {article.featuredImageAlt && (
-            <figcaption className="text-xs text-slate-500 text-center italic">
-              Alt text description: {article.featuredImageAlt}
+          {article.featuredImageCaption && (
+            <figcaption className="text-sm text-slate-600 text-center px-2">
+              {article.featuredImageCaption}
             </figcaption>
           )}
         </figure>

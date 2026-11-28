@@ -44,3 +44,9 @@
 .skip-to-content {
   @apply sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-3 focus:bg-brand-700 focus:text-white focus:rounded-lg focus:shadow-xl focus:ring-4 focus:ring-amber-400;
 }
+
+/* Rich text editor: show which inserted image is selected */
+.ProseMirror img.ProseMirror-selectednode {
+  outline: 3px solid #385CC4;
+  outline-offset: 2px;
+}

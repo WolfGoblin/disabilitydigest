@@ -77,7 +77,11 @@ export default function AdminArticlesPage() {
             <tbody className="divide-y divide-slate-100">
               {articles.map((art) => (
                 <tr key={art.id} className="hover:bg-slate-50">
-                  <td className="p-3 font-semibold text-slate-900 max-w-xs truncate">{art.title}</td>
+                  <td className="p-3 font-semibold text-slate-900 max-w-xs truncate">
+                    <Link href={`/admin/articles/${art.id}/edit`} className="hover:text-brand-700 hover:underline">
+                      {art.title}
+                    </Link>
+                  </td>
                   <td className="p-3 text-slate-600">{art.author?.name || 'Unknown'}</td>
                   <td className="p-3 text-slate-600">
                     {art.categories?.[0]?.category?.name || 'Uncategorized'}
@@ -105,6 +109,14 @@ export default function AdminArticlesPage() {
                         <ExternalLink className="w-3.5 h-3.5" />
                       </Link>
                     )}
+                    <Link
+                      href={`/admin/articles/${art.id}/edit`}
+                      className="p-1.5 bg-brand-100 hover:bg-brand-200 text-brand-800 rounded inline-block"
+                      title="Edit Article"
+                      aria-label={`Edit ${art.title}`}
+                    >
+                      <Edit className="w-3.5 h-3.5" />
+                    </Link>
                     <button
                       onClick={() => handleDelete(art.id)}
                       className="p-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded inline-block"

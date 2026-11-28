@@ -31,18 +31,40 @@ export async function PUT(request: Request, { params }: { params: { id: string }
     }
 
     const body = await request.json()
-    const { title, excerpt, content, featuredImageUrl, featuredImageAlt, status, categoryIds } = body
+    const {
+      title,
+      excerpt,
+      content,
+      featuredImageUrl,
+      featuredImageAlt,
+      featuredImageCaption,
+      shareImageUrl,
+      status,
+      categoryIds,
+    } = body
+
+    const existing = await db.article.findUnique({ where: { id: params.id }, select: { publishedAt: true } })
+    if (!existing) {
+      return NextResponse.json({ error: 'Article not found' }, { status: 404 })
+    }
+
+    // For optional text fields: undefined leaves the stored value untouched; an empty string clears it
+    const optionalText = (value: unknown) =>
+      value === undefined ? undefined : (typeof value === 'string' && value.trim()) || null
 
     const article = await db.article.update({
       where: { id: params.id },
       data: {
         title,
-        excerpt,
+        excerpt: excerpt === undefined ? undefined : excerpt || title,
         body: content,
-        featuredImageUrl,
+        featuredImageUrl: optionalText(featuredImageUrl),
         featuredImageAlt,
+        featuredImageCaption: optionalText(featuredImageCaption),
+        shareImageUrl: optionalText(shareImageUrl),
         status,
-        publishedAt: status === 'PUBLISHED' ? new Date() : undefined,
+        // Keep the original publish date when editing; only stamp it the first time an article goes live
+        publishedAt: status === 'PUBLISHED' && !existing.publishedAt ? new Date() : undefined,
       },
     })
 
