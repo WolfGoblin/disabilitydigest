@@ -73,7 +73,18 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json()
-    const { title, slug, excerpt, content, featuredImageUrl, featuredImageAlt, featuredImageCaption, status, categoryIds } = body
+    const {
+      title,
+      slug,
+      excerpt,
+      content,
+      featuredImageUrl,
+      featuredImageAlt,
+      featuredImageCaption,
+      shareImageUrl,
+      status,
+      categoryIds,
+    } = body
 
     if (!title || !content) {
       return NextResponse.json({ error: 'Title and content are required' }, { status: 400 })
@@ -93,6 +104,7 @@ export async function POST(request: Request) {
         featuredImageUrl,
         featuredImageAlt: featuredImageAlt || title,
         featuredImageCaption: featuredImageCaption?.trim() || null,
+        shareImageUrl: shareImageUrl?.trim() || null,
         status: status || 'PUBLISHED',
         publishedAt: status === 'PUBLISHED' ? new Date() : null,
         authorId: user.id,

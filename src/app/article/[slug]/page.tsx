@@ -2,6 +2,7 @@ import React from 'react'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { db } from '@/lib/db'
+import { getSiteUrl, absoluteUrl } from '@/lib/siteUrl'
 import { CommentSection } from '@/components/CommentSection'
 import { Calendar, User, Tag, Share2, Facebook, Twitter, Mail, Copy } from 'lucide-react'
 
@@ -16,15 +17,34 @@ export async function generateMetadata({ params }: ArticlePageProps) {
     where: { slug: params.slug },
   })
 
-  if (!article) return { title: 'Article Not Found | Disability Digest' }
+  if (!article || article.status !== 'PUBLISHED') return { title: 'Article Not Found | Disability Digest' }
+
+  const siteUrl = getSiteUrl()
+  const pageUrl = `${siteUrl}/article/${article.slug}`
+  // Share thumbnail wins; otherwise fall back to the featured image
+  const shareImage = article.shareImageUrl || article.featuredImageUrl
+  const images = shareImage
+    ? [{ url: absoluteUrl(shareImage, siteUrl), alt: article.shareImageUrl ? article.title : article.featuredImageAlt || article.title }]
+    : []
 
   return {
     title: `${article.title} | Disability Digest`,
     description: article.excerpt,
+    alternates: { canonical: pageUrl },
     openGraph: {
+      type: 'article',
+      url: pageUrl,
+      siteName: 'Disability Digest',
       title: article.title,
       description: article.excerpt,
-      images: article.featuredImageUrl ? [article.featuredImageUrl] : [],
+      publishedTime: article.publishedAt?.toISOString(),
+      images,
+    },
+    twitter: {
+      card: images.length ? 'summary_large_image' : 'summary',
+      title: article.title,
+      description: article.excerpt,
+      images: images.map((i) => i.url),
     },
   }
 }
