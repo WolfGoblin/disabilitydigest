@@ -16,6 +16,7 @@ export default function NewArticlePage() {
   const [content, setContent] = useState('')
   const [featuredImageUrl, setFeaturedImageUrl] = useState('')
   const [featuredImageAlt, setFeaturedImageAlt] = useState('')
+  const [featuredImageCaption, setFeaturedImageCaption] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('')
   const [status, setStatus] = useState('PUBLISHED')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -100,6 +101,7 @@ export default function NewArticlePage() {
           content,
           featuredImageUrl,
           featuredImageAlt,
+          featuredImageCaption,
           status,
           categoryIds: selectedCategory ? [selectedCategory] : [],
         }),
@@ -306,7 +308,23 @@ export default function NewArticlePage() {
                 className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs"
                 placeholder="Describe what the image shows for screen reader users, e.g. 'A wheelchair user entering a building via a new ramp'"
               />
+              <p className="text-[11px] text-slate-500 mt-1">Readers also see this when they hover over the image.</p>
             </div>
+          </div>
+
+          <div>
+            <label htmlFor="featured-image-caption" className="block text-[11px] font-medium text-slate-600 mb-1">
+              Photo Caption (optional, shown under the picture)
+            </label>
+            <input
+              id="featured-image-caption"
+              type="text"
+              maxLength={300}
+              value={featuredImageCaption}
+              onChange={(e) => setFeaturedImageCaption(e.target.value)}
+              className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs"
+              placeholder="e.g. Delegates at the 2026 Harare Disability Rights Summit. Photo: Tinashe Chigumba"
+            />
           </div>
         </div>
 

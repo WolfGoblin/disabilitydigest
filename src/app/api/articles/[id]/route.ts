@@ -31,7 +31,7 @@ export async function PUT(request: Request, { params }: { params: { id: string }
     }
 
     const body = await request.json()
-    const { title, excerpt, content, featuredImageUrl, featuredImageAlt, status, categoryIds } = body
+    const { title, excerpt, content, featuredImageUrl, featuredImageAlt, featuredImageCaption, status, categoryIds } = body
 
     const article = await db.article.update({
       where: { id: params.id },
@@ -41,6 +41,9 @@ export async function PUT(request: Request, { params }: { params: { id: string }
         body: content,
         featuredImageUrl,
         featuredImageAlt,
+        // undefined leaves the existing caption untouched; an empty string clears it
+        featuredImageCaption:
+          featuredImageCaption === undefined ? undefined : featuredImageCaption?.trim() || null,
         status,
         publishedAt: status === 'PUBLISHED' ? new Date() : undefined,
       },

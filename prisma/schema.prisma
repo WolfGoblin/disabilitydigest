@@ -32,6 +32,7 @@ model Article {
   body             String
   featuredImageUrl String?
   featuredImageAlt String?
+  featuredImageCaption String?
   status           String            @default("DRAFT") // DRAFT, PUBLISHED, SCHEDULED
   publishedAt      DateTime?
   metaTitle        String?
