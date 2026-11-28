@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { db } from '@/lib/db'
 import { getSiteUrl, absoluteUrl } from '@/lib/siteUrl'
 import { CommentSection } from '@/components/CommentSection'
-import { Calendar, User, Tag, Share2, Facebook, Twitter, Mail, Copy } from 'lucide-react'
+import { Calendar, User, Tag, Share2, Facebook, Mail, Copy } from 'lucide-react'
+import { XLogo, WhatsAppLogo } from '@/components/BrandIcons'
 
 export const revalidate = 0
 
@@ -63,6 +64,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     notFound()
   }
 
+  const pageUrl = `${getSiteUrl()}/article/${article.slug}`
+
   const publishedDate = article.publishedAt
     ? new Date(article.publishedAt).toLocaleDateString('en-GB', {
         day: 'numeric',
@@ -110,28 +113,41 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           </div>
 
           {/* Social Shares */}
-          <div className="flex items-center gap-2" aria-label="Share article">
+          <div role="group" className="flex items-center gap-2" aria-label="Share article">
             <span className="font-bold text-slate-500 uppercase text-[10px]">Share:</span>
             <a
-              href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`https://disabilitydigest.org/article/${article.slug}`)}`}
+              href={`https://wa.me/?text=${encodeURIComponent(`${article.title} ${pageUrl}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-1.5 bg-[#128C7E] text-white rounded hover:bg-[#075E54] transition"
+              aria-label="Share on WhatsApp (opens in a new tab)"
+              title="Share on WhatsApp"
+            >
+              <WhatsAppLogo />
+            </a>
+            <a
+              href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="p-1.5 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
-              aria-label="Share on Facebook"
+              aria-label="Share on Facebook (opens in a new tab)"
+              title="Share on Facebook"
             >
               <Facebook className="w-3.5 h-3.5" />
             </a>
             <a
-              href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(`https://disabilitydigest.org/article/${article.slug}`)}&text=${encodeURIComponent(article.title)}`}
+              href={`https://x.com/intent/post?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(article.title)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-1.5 bg-sky-500 text-white rounded hover:bg-sky-600 transition"
-              aria-label="Share on X (Twitter)"
+              className="p-1.5 bg-black text-white rounded hover:bg-slate-800 transition"
+              aria-label="Share on X (opens in a new tab)"
+              title="Share on X"
             >
-              <Twitter className="w-3.5 h-3.5" />
+              <XLogo />
             </a>
             <a
-              href={`mailto:?subject=${encodeURIComponent(article.title)}&body=${encodeURIComponent(`Check out this article on Disability Digest: https://disabilitydigest.org/article/${article.slug}`)}`}
+              href={`mailto:?subject=${encodeURIComponent(article.title)}&body=${encodeURIComponent(`Check out this article on Disability Digest: ${pageUrl}`)}`}
+              title="Share via email"
               className="p-1.5 bg-slate-700 text-white rounded hover:bg-slate-800 transition"
               aria-label="Share via email"
             >
