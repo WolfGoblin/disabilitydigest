@@ -7,6 +7,11 @@ import { FileText, Plus, Trash2, Edit, ExternalLink } from 'lucide-react'
 export default function AdminArticlesPage() {
   const [articles, setArticles] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [currentUser, setCurrentUser] = useState<{ id: string; role: string } | null>(null)
+
+  // Admins can delete anything; editors only their own articles (enforced by the API too)
+  const canDelete = (art: any) =>
+    !!currentUser && (currentUser.role === 'ADMIN' || art.author?.id === currentUser.id || art.authorId === currentUser.id)
 
   const fetchArticles = async () => {
     try {
@@ -23,17 +28,22 @@ export default function AdminArticlesPage() {
 
   useEffect(() => {
     fetchArticles()
+    fetch('/api/auth/me')
+      .then((res) => res.json())
+      .then((data) => setCurrentUser(data.user || null))
+      .catch(() => {})
   }, [])
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this article?')) return
+  const handleDelete = async (id: string, title: string) => {
+    if (!confirm(`Delete "${title}"? This permanently removes the article and its comments.`)) return
 
     try {
       const res = await fetch(`/api/articles/${id}`, { method: 'DELETE' })
       if (res.ok) {
         fetchArticles()
       } else {
-        alert('Failed to delete article')
+        const data = await res.json().catch(() => ({}))
+        alert(data.error || 'Failed to delete article')
       }
     } catch (err) {
       alert('Error deleting article')
@@ -117,13 +127,16 @@ export default function AdminArticlesPage() {
                     >
                       <Edit className="w-3.5 h-3.5" />
                     </Link>
-                    <button
-                      onClick={() => handleDelete(art.id)}
-                      className="p-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded inline-block"
-                      title="Delete Article"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    {canDelete(art) && (
+                      <button
+                        onClick={() => handleDelete(art.id, art.title)}
+                        className="p-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded inline-block"
+                        title="Delete Article"
+                        aria-label={`Delete ${art.title}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
