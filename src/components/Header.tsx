@@ -153,25 +153,26 @@ export function Header() {
 
       {/* Mobile Drawer Navigation */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-brand-900 border-t border-brand-700 px-4 pt-3 pb-6 space-y-3">
+        <nav aria-label="Mobile navigation" className="md:hidden bg-brand-900 text-white border-t border-brand-700 px-4 pt-3 pb-6 space-y-3">
           <form action="/search" method="GET" className="mb-4">
             <div className="relative">
               <input
                 type="search"
                 name="q"
                 placeholder="Search news & policies..."
-                className="w-full pl-10 pr-4 py-2 bg-brand-800 text-white rounded-lg text-sm border border-brand-700"
+                aria-label="Search articles"
+                className="w-full pl-10 pr-4 py-2 bg-brand-800 text-white placeholder-brand-200 rounded-lg text-sm border border-brand-600 focus:outline-none focus:ring-2 focus:ring-amber-400"
               />
-              <Search className="w-4 h-4 text-brand-300 absolute left-3 top-3" />
+              <Search className="w-4 h-4 text-brand-200 absolute left-3 top-3 pointer-events-none" />
             </div>
           </form>
 
           <div className="space-y-1">
-            <span className="text-[10px] uppercase font-bold text-brand-400 tracking-wider block px-2">Categories</span>
+            <span className="text-[11px] uppercase font-bold text-brand-200 tracking-wider block px-2">Categories</span>
             <Link
               href="/"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-brand-800"
+              className="block px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
             >
               Home
             </Link>
@@ -180,7 +181,7 @@ export function Header() {
                 key={cat.href}
                 href={cat.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-brand-800"
+                className="block px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
               >
                 {cat.name}
               </Link>
@@ -188,17 +189,17 @@ export function Header() {
           </div>
 
           <div className="border-t border-brand-800 pt-3 space-y-1">
-            <Link href="/about" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 text-sm text-brand-200">
+            <Link href="/about" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm text-brand-100 hover:text-white hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
               About Us
             </Link>
-            <Link href="/contact" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 text-sm text-brand-200">
+            <Link href="/contact" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm text-brand-100 hover:text-white hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
               Contact Us
             </Link>
-            <Link href="/privacy" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 text-sm text-brand-200">
+            <Link href="/privacy" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm text-brand-100 hover:text-white hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
               Privacy Policy
             </Link>
           </div>
-        </div>
+        </nav>
       )}
     </header>
   )
