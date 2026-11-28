@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { getSiteUrl } from '@/lib/siteUrl'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,7 +12,7 @@ export async function GET() {
     include: { author: { select: { name: true } } },
   })
 
-  const baseUrl = 'https://disabilitydigest.org'
+  const baseUrl = getSiteUrl()
 
   const rssItemsXml = articles
     .map((art) => `

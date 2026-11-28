@@ -1,10 +1,11 @@
 import { MetadataRoute } from 'next'
 import { db } from '@/lib/db'
+import { getSiteUrl } from '@/lib/siteUrl'
 
 export const dynamic = 'force-dynamic'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://disabilitydigest.org'
+  const baseUrl = getSiteUrl()
 
   const articles = await db.article.findMany({
     where: { status: 'PUBLISHED' },
