@@ -1,19 +1,21 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { getCurrentUser } from '@/lib/auth'
+import { getCurrentUser, isStaff } from '@/lib/auth'
 
 export async function GET(request: Request, { params }: { params: { id: string } }) {
   try {
+    const staff = isStaff(await getCurrentUser())
     const article = await db.article.findUnique({
       where: { id: params.id },
       include: {
-        author: { select: { id: true, name: true, email: true } },
+        author: { select: { id: true, name: true, email: staff } },
         categories: { include: { category: true } },
         tags: { include: { tag: true } },
       },
     })
 
-    if (!article) {
+    // Unpublished articles are hidden from everyone outside the editorial team
+    if (!article || (article.status !== 'PUBLISHED' && !staff)) {
       return NextResponse.json({ error: 'Article not found' }, { status: 404 })
     }
 

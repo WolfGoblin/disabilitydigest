@@ -1,12 +1,18 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { getCurrentUser } from '@/lib/auth'
+import { getCurrentUser, isStaff } from '@/lib/auth'
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url)
     const articleId = searchParams.get('articleId')
     const status = searchParams.get('status') || 'APPROVED'
+
+    // Pending/rejected comments and commenter emails are only for moderators
+    const staff = isStaff(await getCurrentUser())
+    if (status !== 'APPROVED' && !staff) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
+    }
 
     const where: any = {}
     if (articleId) where.articleId = articleId
@@ -16,7 +22,7 @@ export async function GET(request: Request) {
       where,
       orderBy: { createdAt: 'desc' },
       include: {
-        user: { select: { id: true, name: true, email: true, facebookId: true } },
+        user: { select: { id: true, name: true, email: staff, facebookId: true } },
         article: { select: { id: true, title: true, slug: true } },
       },
     })

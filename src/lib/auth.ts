@@ -3,7 +3,17 @@ import bcrypt from 'bcryptjs'
 import { cookies } from 'next/headers'
 import { db } from './db'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'disability-digest-secret-key-2026-secure'
+// The fallback is public (this repo is public), so it is only allowed outside production.
+const DEV_ONLY_JWT_SECRET = 'disability-digest-local-dev-only'
+
+function jwtSecret(): string {
+  const secret = process.env.JWT_SECRET
+  if (secret) return secret
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET must be set in production')
+  }
+  return DEV_ONLY_JWT_SECRET
+}
 
 export interface TokenPayload {
   userId: string
@@ -20,12 +30,12 @@ export async function comparePassword(password: string, hash: string): Promise<b
 }
 
 export function signToken(payload: TokenPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' })
+  return jwt.sign(payload, jwtSecret(), { expiresIn: '7d' })
 }
 
 export function verifyToken(token: string): TokenPayload | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as TokenPayload
+    return jwt.verify(token, jwtSecret()) as TokenPayload
   } catch (error) {
     return null
   }
@@ -59,4 +69,8 @@ export async function getCurrentUser() {
   } catch (error) {
     return null
   }
+}
+
+export function isStaff(user: { role: string } | null | undefined): boolean {
+  return !!user && (user.role === 'ADMIN' || user.role === 'EDITOR')
 }
