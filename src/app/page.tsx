@@ -59,6 +59,22 @@ export default async function HomePage() {
         </section>
       )}
 
+      {/* Recent Stories Grid */}
+      <section aria-labelledby="recent-heading" className="space-y-6">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+          <h2 id="recent-heading" className="text-xl font-black text-slate-900 flex items-center gap-2 uppercase tracking-wide">
+            <Newspaper className="w-5 h-5 text-brand-700" />
+            <span>Latest News & Updates</span>
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {recentArticles.map((article) => (
+            <ArticleCard key={article.id} article={article} />
+          ))}
+        </div>
+      </section>
+
       {/* Category Grid Section */}
       <section aria-labelledby="categories-heading" className="space-y-6">
         <div className="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -86,22 +102,6 @@ export default async function HomePage() {
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition" />
               </div>
             </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Recent Stories Grid */}
-      <section aria-labelledby="recent-heading" className="space-y-6">
-        <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-          <h2 id="recent-heading" className="text-xl font-black text-slate-900 flex items-center gap-2 uppercase tracking-wide">
-            <Newspaper className="w-5 h-5 text-brand-700" />
-            <span>Latest News & Updates</span>
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {recentArticles.map((article) => (
-            <ArticleCard key={article.id} article={article} />
           ))}
         </div>
       </section>
