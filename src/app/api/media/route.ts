@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { getCurrentUser } from '@/lib/auth'
+import { getCurrentUser, isStaff } from '@/lib/auth'
 
 export async function GET() {
   try {
+    if (!isStaff(await getCurrentUser())) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
+    }
+
     const media = await db.media.findMany({
       orderBy: { createdAt: 'desc' },
       include: {

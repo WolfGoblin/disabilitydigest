@@ -1,5 +1,6 @@
 const { PrismaClient } = require('@prisma/client')
 const bcrypt = require('bcryptjs')
+const crypto = require('crypto')
 
 const db = new PrismaClient()
 
@@ -25,9 +26,14 @@ async function seed() {
   await db.user.deleteMany()
 
   // 1. Create Default Users
-  const adminPassword = await bcrypt.hash('Admin123!', 10)
-  const editorPassword = await bcrypt.hash('Editor123!', 10)
-  const readerPassword = await bcrypt.hash('Reader123!', 10)
+  // The demo passwords below are public (this repo is public), so they are only used locally.
+  // In production each account gets an unguessable random password; set the real admin and
+  // editor passwords with the ADMIN_PASSWORD / EDITOR_PASSWORD variables (see set-passwords.js).
+  const isProduction = process.env.NODE_ENV === 'production'
+  const demoPassword = (local) => (isProduction ? crypto.randomBytes(32).toString('hex') : local)
+  const adminPassword = await bcrypt.hash(demoPassword('Admin123!'), 10)
+  const editorPassword = await bcrypt.hash(demoPassword('Editor123!'), 10)
+  const readerPassword = await bcrypt.hash(demoPassword('Reader123!'), 10)
 
   const admin = await db.user.create({
     data: {

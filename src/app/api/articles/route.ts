@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { getCurrentUser } from '@/lib/auth'
+import { getCurrentUser, isStaff } from '@/lib/auth'
 
 export async function GET(request: Request) {
   try {
@@ -10,6 +10,12 @@ export async function GET(request: Request) {
     const status = searchParams.get('status') || 'PUBLISHED'
     const limit = parseInt(searchParams.get('limit') || '20', 10)
     const page = parseInt(searchParams.get('page') || '1', 10)
+
+    // Drafts and author emails are only for the editorial team
+    const staff = isStaff(await getCurrentUser())
+    if (status !== 'PUBLISHED' && !staff) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
+    }
 
     const where: any = {}
 
@@ -43,7 +49,7 @@ export async function GET(request: Request) {
         skip: (page - 1) * limit,
         orderBy: { publishedAt: 'desc' },
         include: {
-          author: { select: { id: true, name: true, email: true } },
+          author: { select: { id: true, name: true, email: staff } },
           categories: { include: { category: true } },
           tags: { include: { tag: true } },
           _count: { select: { comments: true } },

@@ -14,6 +14,8 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
+# Build-time placeholder only; the running app uses the DATABASE_URL set at deploy time
+ENV DATABASE_URL="file:/app/prisma/dev.db"
 RUN npx prisma generate
 RUN npm run build
 
@@ -25,6 +27,8 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV HOSTNAME="0.0.0.0"
 ENV PORT=3000
+# Default database location; on Railway set DATABASE_URL=file:/data/dev.db so it lives on the volume
+ENV DATABASE_URL="file:/app/prisma/dev.db"
 
 RUN apk add --no-cache openssl libc6-compat
 
