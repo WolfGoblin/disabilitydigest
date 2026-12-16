@@ -9,12 +9,14 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand Col */}
           <div className="space-y-4 md:col-span-1">
-            <div className="flex items-center gap-2">
-              <div className="bg-brand-700 text-white p-2 rounded-lg font-black text-xl">DD</div>
-              <span className="font-black text-xl tracking-tight text-white uppercase font-sans">
-                DISABILITY <span className="text-amber-400">DIGEST</span>
-              </span>
-            </div>
+            <Link href="/" className="inline-block rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400">
+              {/* Same logo as the header, rendered solid white for the dark footer */}
+              <img
+                src="/logo.png"
+                alt="Disability Digest home"
+                className="h-14 md:h-16 w-auto max-w-[240px] object-contain brightness-0 invert"
+              />
+            </Link>
             <p className="text-xs text-slate-400 leading-relaxed">
               Zimbabwe & Pan-African independent news, rights advocacy, service directories, and community reporting dedicated to persons with disabilities.
             </p>
