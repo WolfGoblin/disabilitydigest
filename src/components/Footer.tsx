@@ -67,7 +67,7 @@ export function Footer() {
             </div>
             <div className="flex items-center gap-2 text-slate-400">
               <Mail className="w-4 h-4 text-brand-400 shrink-0" />
-              <span>editor@disabilitydigest.org</span>
+              <a href="mailto:editor@disabilitydigest.org" className="hover:text-amber-400 transition">editor@disabilitydigest.org</a>
             </div>
             <div className="flex items-center gap-2 text-slate-400">
               <Phone className="w-4 h-4 text-brand-400 shrink-0" />
