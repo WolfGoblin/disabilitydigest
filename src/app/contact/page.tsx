@@ -1,6 +1,8 @@
 import React from 'react'
 import { pageMetadata } from '@/lib/seo'
-import { Mail, Phone, MapPin, Send } from 'lucide-react'
+import { Mail, Phone, MapPin } from 'lucide-react'
+
+const EDITOR_EMAIL = 'editor@disabilitydigest.org'
 
 export function generateMetadata() {
   return pageMetadata({
@@ -21,23 +23,20 @@ export default function ContactPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="md:col-span-2 bg-white p-8 rounded-2xl shadow border border-slate-200 space-y-4">
           <h2 className="text-lg font-bold text-slate-900">Send a Message</h2>
-          <form className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Your Name</label>
-              <input type="text" required className="w-full p-3 bg-slate-50 border border-slate-300 rounded-lg text-sm" />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
-              <input type="email" required className="w-full p-3 bg-slate-50 border border-slate-300 rounded-lg text-sm" />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Message / Tip</label>
-              <textarea rows={4} required className="w-full p-3 bg-slate-50 border border-slate-300 rounded-lg text-sm"></textarea>
-            </div>
-            <button type="submit" className="px-6 py-3 bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs rounded-lg shadow flex items-center gap-2">
-              <Send className="w-4 h-4" /> Send Message
-            </button>
-          </form>
+          <p className="text-sm text-slate-700 leading-relaxed">
+            Email us your news tip, press release or feedback. The button opens your email app with a message
+            addressed to our editorial desk.
+          </p>
+          <a
+            href={`mailto:${EDITOR_EMAIL}?subject=${encodeURIComponent('Message for Disability Digest')}`}
+            className="w-fit px-6 py-3 bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm rounded-lg shadow flex items-center gap-2 transition focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-400"
+          >
+            <Mail className="w-4 h-4" aria-hidden="true" /> Email the Editorial Desk
+          </a>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            If nothing opens, write to{' '}
+            <span className="font-bold text-slate-900 select-all break-all">{EDITOR_EMAIL}</span> from any email account.
+          </p>
         </div>
 
         <div className="bg-slate-900 text-white p-6 rounded-2xl shadow space-y-6 flex flex-col justify-between">
@@ -50,7 +49,7 @@ export default function ContactPage() {
               </div>
               <div className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>editor@disabilitydigest.org</span>
+                <a href={`mailto:${EDITOR_EMAIL}`} className="hover:text-amber-400 transition">{EDITOR_EMAIL}</a>
               </div>
               <div className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-amber-400 shrink-0" />
