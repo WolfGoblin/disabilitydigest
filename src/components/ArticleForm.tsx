@@ -221,9 +221,9 @@ export default function ArticleForm({ mode, initial }: ArticleFormProps) {
             <label htmlFor="featured-image-caption" className="block text-[11px] font-medium text-slate-600 mb-1">
               Photo Caption (optional, shown under the picture)
             </label>
-            <input
+            <textarea
               id="featured-image-caption"
-              type="text"
+              rows={2}
               maxLength={300}
               value={featuredImageCaption}
               onChange={(e) => setFeaturedImageCaption(e.target.value)}

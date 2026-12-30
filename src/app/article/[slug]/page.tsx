@@ -180,7 +180,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             )}
           </div>
           {article.featuredImageCaption && (
-            <figcaption className="text-sm text-slate-600 text-center px-2">
+            <figcaption className="text-sm text-slate-600 text-center px-2 whitespace-pre-line">
               {article.featuredImageCaption}
             </figcaption>
           )}
