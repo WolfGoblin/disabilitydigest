@@ -3,9 +3,16 @@ import Link from 'next/link'
 import { db } from '@/lib/db'
 import { ArticleCard } from '@/components/ArticleCard'
 import { NewsletterSubscribe } from '@/components/NewsletterSubscribe'
+import { JsonLd } from '@/components/JsonLd'
+import { getSiteUrl } from '@/lib/siteUrl'
+import { SITE_NAME, SITE_DESCRIPTION, pageMetadata, publisherJsonLd } from '@/lib/seo'
 import { ArrowRight, Newspaper, Layers, ShieldCheck, HeartHandshake, Volume2 } from 'lucide-react'
 
 export const revalidate = 0
+
+export function generateMetadata() {
+  return pageMetadata({ path: '/' })
+}
 
 export default async function HomePage() {
   const articles = await db.article.findMany({
@@ -28,8 +35,25 @@ export default async function HomePage() {
     },
   })
 
+  const siteUrl = getSiteUrl()
+
   return (
     <div className="space-y-12">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            { ...publisherJsonLd(siteUrl), description: SITE_DESCRIPTION },
+            {
+              '@type': 'WebSite',
+              name: SITE_NAME,
+              url: siteUrl,
+              inLanguage: 'en',
+              publisher: { '@id': `${siteUrl}/#organization` },
+            },
+          ],
+        }}
+      />
       {/* Welcome Banner */}
       <section className="bg-gradient-to-r from-brand-900 via-brand-700 to-brand-800 text-white rounded-2xl p-5 md:p-8 shadow-lg border border-brand-600 relative overflow-hidden">
         <div className="relative z-10 max-w-3xl space-y-3">

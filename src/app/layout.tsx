@@ -1,13 +1,18 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { AccessibilityToolbar } from '@/components/AccessibilityToolbar'
+import { SITE_TITLE, SITE_DESCRIPTION } from '@/lib/seo'
 
+// Fallback for pages that don't set their own; see pageMetadata() in lib/seo.ts
 export const metadata: Metadata = {
-  title: 'Disability Digest — News & Rights Platform',
-  description: 'Independent news, rights advocacy, service directories, and community stories covering disability across Zimbabwe and Africa.',
-  keywords: 'Disability Digest, Zimbabwe, Disability Rights, WCAG Accessibility, Pan-African Disability, Sign Language, Wheelchair Access',
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+}
+
+export const viewport: Viewport = {
+  themeColor: '#1B2A6B',
 }
 
 export default function RootLayout({

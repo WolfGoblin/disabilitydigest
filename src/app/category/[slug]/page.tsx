@@ -2,6 +2,7 @@ import React from 'react'
 import { notFound } from 'next/navigation'
 import { db } from '@/lib/db'
 import { ArticleCard } from '@/components/ArticleCard'
+import { pageMetadata } from '@/lib/seo'
 import { Layers } from 'lucide-react'
 
 export const revalidate = 0
@@ -17,10 +18,11 @@ export async function generateMetadata({ params }: CategoryPageProps) {
 
   if (!category) return { title: 'Category Not Found | Disability Digest' }
 
-  return {
-    title: `${category.name} | Disability Digest`,
+  return pageMetadata({
+    title: category.name,
     description: category.description || `Articles in ${category.name}`,
-  }
+    path: `/category/${category.slug}`,
+  })
 }
 
 export default async function CategoryPage({ params }: CategoryPageProps) {

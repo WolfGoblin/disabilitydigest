@@ -1,8 +1,13 @@
 import React from 'react'
+import { pageMetadata } from '@/lib/seo'
 import { Mail, Phone, MapPin, Send } from 'lucide-react'
 
-export const metadata = {
-  title: 'Contact Us | Disability Digest',
+export function generateMetadata() {
+  return pageMetadata({
+    title: 'Contact Us',
+    description: 'Contact the Disability Digest editorial desk in Harare with news tips, press releases or accessibility feedback.',
+    path: '/contact',
+  })
 }
 
 export default function ContactPage() {
