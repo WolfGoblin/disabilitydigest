@@ -1,7 +1,12 @@
 import React from 'react'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata = {
-  title: 'Privacy Policy | Disability Digest',
+export function generateMetadata() {
+  return pageMetadata({
+    title: 'Privacy Policy',
+    description: 'How Disability Digest collects, stores and protects reader information.',
+    path: '/privacy',
+  })
 }
 
 export default function PrivacyPage() {

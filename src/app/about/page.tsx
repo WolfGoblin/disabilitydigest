@@ -1,4 +1,5 @@
 import React from 'react'
+import { pageMetadata } from '@/lib/seo'
 import { Target, Eye, Newspaper, Users, Scale, Award } from 'lucide-react'
 
 const coreValues = [
@@ -24,9 +25,12 @@ const coreValues = [
   },
 ]
 
-export const metadata = {
-  title: 'About Us | Disability Digest',
-  description: 'Disability Digest is a dedicated news and publishing platform covering disability rights, policy, health, education, and community stories in Zimbabwe and Africa.',
+export function generateMetadata() {
+  return pageMetadata({
+    title: 'About Us',
+    description: 'Disability Digest is a dedicated news and publishing platform covering disability rights, policy, health, education, and community stories in Zimbabwe and Africa.',
+    path: '/about',
+  })
 }
 
 export default function AboutPage() {

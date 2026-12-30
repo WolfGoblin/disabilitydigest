@@ -3,7 +3,9 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { db } from '@/lib/db'
 import { getSiteUrl, absoluteUrl } from '@/lib/siteUrl'
+import { SITE_NAME, defaultShareImage, publisherJsonLd } from '@/lib/seo'
 import { CommentSection } from '@/components/CommentSection'
+import { JsonLd } from '@/components/JsonLd'
 import { Calendar, User, Tag, Share2, Facebook, Mail, Copy } from 'lucide-react'
 import { XLogo, WhatsAppLogo } from '@/components/BrandIcons'
 
@@ -16,33 +18,44 @@ interface ArticlePageProps {
 export async function generateMetadata({ params }: ArticlePageProps) {
   const article = await db.article.findUnique({
     where: { slug: params.slug },
+    include: {
+      author: { select: { name: true } },
+      categories: { include: { category: true } },
+    },
   })
 
   if (!article || article.status !== 'PUBLISHED') return { title: 'Article Not Found | Disability Digest' }
 
   const siteUrl = getSiteUrl()
   const pageUrl = `${siteUrl}/article/${article.slug}`
-  // Share thumbnail wins; otherwise fall back to the featured image
+  // Share thumbnail wins, then the featured image, then the site's logo picture
   const shareImage = article.shareImageUrl || article.featuredImageUrl
   const images = shareImage
     ? [{ url: absoluteUrl(shareImage, siteUrl), alt: article.shareImageUrl ? article.title : article.featuredImageAlt || article.title }]
-    : []
+    : [defaultShareImage(siteUrl)]
 
   return {
     title: `${article.title} | Disability Digest`,
     description: article.excerpt,
-    alternates: { canonical: pageUrl },
+    alternates: {
+      canonical: pageUrl,
+      types: { 'application/rss+xml': `${siteUrl}/api/rss` },
+    },
     openGraph: {
       type: 'article',
       url: pageUrl,
-      siteName: 'Disability Digest',
+      siteName: SITE_NAME,
+      locale: 'en_GB',
       title: article.title,
       description: article.excerpt,
       publishedTime: article.publishedAt?.toISOString(),
+      modifiedTime: article.updatedAt.toISOString(),
+      authors: [article.author.name],
+      section: article.categories[0]?.category.name,
       images,
     },
     twitter: {
-      card: images.length ? 'summary_large_image' : 'summary',
+      card: 'summary_large_image',
       title: article.title,
       description: article.excerpt,
       images: images.map((i) => i.url),
@@ -64,7 +77,10 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     notFound()
   }
 
-  const pageUrl = `${getSiteUrl()}/article/${article.slug}`
+  const siteUrl = getSiteUrl()
+  const pageUrl = `${siteUrl}/article/${article.slug}`
+  const mainImage = article.featuredImageUrl || article.shareImageUrl
+  const mainCategory = article.categories[0]?.category
 
   const publishedDate = article.publishedAt
     ? new Date(article.publishedAt).toLocaleDateString('en-GB', {
@@ -76,6 +92,37 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
   return (
     <article className="max-w-4xl mx-auto space-y-8">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'NewsArticle',
+              headline: article.title,
+              description: article.excerpt,
+              image: [mainImage ? absoluteUrl(mainImage, siteUrl) : defaultShareImage(siteUrl).url],
+              datePublished: article.publishedAt?.toISOString(),
+              dateModified: article.updatedAt.toISOString(),
+              author:
+                article.author.name === 'Staff Reporter'
+                  ? { '@type': 'Organization', name: SITE_NAME, url: siteUrl }
+                  : { '@type': 'Person', name: article.author.name },
+              publisher: publisherJsonLd(siteUrl),
+              articleSection: mainCategory?.name,
+              mainEntityOfPage: pageUrl,
+              inLanguage: 'en',
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { name: 'Home', item: siteUrl },
+                ...(mainCategory ? [{ name: mainCategory.name, item: `${siteUrl}/category/${mainCategory.slug}` }] : []),
+                { name: article.title, item: pageUrl },
+              ].map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
+            },
+          ],
+        }}
+      />
       {/* Header Info */}
       <header className="space-y-4">
         {/* Categories */}

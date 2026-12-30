@@ -5,6 +5,10 @@ import { Search } from 'lucide-react'
 
 export const revalidate = 0
 
+export const metadata = {
+  title: 'Search | Disability Digest',
+}
+
 interface SearchPageProps {
   searchParams: { q?: string }
 }

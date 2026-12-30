@@ -1,7 +1,12 @@
 import React from 'react'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata = {
-  title: 'Terms of Use | Disability Digest',
+export function generateMetadata() {
+  return pageMetadata({
+    title: 'Terms of Use',
+    description: 'The terms of use and commenting standards for Disability Digest.',
+    path: '/terms',
+  })
 }
 
 export default function TermsPage() {
